@@ -28,6 +28,7 @@ import com.tdpham.sentryhub.receiver.AdminReceiver
 import com.tdpham.sentryhub.service.AppCheckService
 import com.tdpham.sentryhub.ui.AppAdapter
 import com.tdpham.sentryhub.ui.GalleryActivity
+import com.tdpham.sentryhub.util.AnalyticsHelper
 import com.tdpham.sentryhub.util.AppUtils
 
 class MainActivity : AppCompatActivity() {
@@ -49,6 +50,8 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
+        AnalyticsHelper.logScreenView("Main Dashboard", "MainActivity")
+
         setupFirebase()
         setupRecyclerView()
         checkPermissions()
@@ -56,14 +59,17 @@ class MainActivity : AppCompatActivity() {
         setupAds()
         
         findViewById<Button>(R.id.btnGallery).setOnClickListener {
+            AnalyticsHelper.logFeatureUsage("Open Gallery")
             startActivity(Intent(this, GalleryActivity::class.java))
         }
 
         findViewById<Button>(R.id.btnPause).setOnClickListener {
+            AnalyticsHelper.logFeatureUsage("Show Pause Dialog")
             showPauseDialog()
         }
 
         findViewById<android.widget.ImageButton>(R.id.btnCloudSync).setOnClickListener {
+            AnalyticsHelper.logFeatureUsage("Start Google Sign In")
             startGoogleSignIn()
         }
     }
@@ -184,6 +190,7 @@ class MainActivity : AppCompatActivity() {
         adapter = AppAdapter(apps) { app, isLocked ->
             prefs.edit().putBoolean(app.packageName, isLocked).apply()
             updateCloudAppStatus(app.packageName, isLocked)
+            AnalyticsHelper.logAppLockAction(app.packageName, isLocked)
         }
         recyclerView.adapter = adapter
     }
@@ -260,9 +267,18 @@ class MainActivity : AppCompatActivity() {
             .setTitle("Pause Protection")
             .setItems(options) { dialog, which ->
                 when (which) {
-                    0 -> AppCheckService.pauseProtection(15)
-                    1 -> AppCheckService.pauseProtection(30)
-                    2 -> AppCheckService.pauseProtection(60)
+                    0 -> {
+                        AppCheckService.pauseProtection(15)
+                        AnalyticsHelper.logFeatureUsage("Pause Protection", "15 minutes")
+                    }
+                    1 -> {
+                        AppCheckService.pauseProtection(30)
+                        AnalyticsHelper.logFeatureUsage("Pause Protection", "30 minutes")
+                    }
+                    2 -> {
+                        AppCheckService.pauseProtection(60)
+                        AnalyticsHelper.logFeatureUsage("Pause Protection", "60 minutes")
+                    }
                     else -> dialog.dismiss()
                 }
                 if (which != 3) {

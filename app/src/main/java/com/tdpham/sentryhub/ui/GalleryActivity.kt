@@ -11,6 +11,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.tdpham.sentryhub.R
+import com.tdpham.sentryhub.util.AnalyticsHelper
 import java.io.File
 
 class GalleryActivity : AppCompatActivity() {
@@ -18,6 +19,8 @@ class GalleryActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_gallery)
+
+        AnalyticsHelper.logScreenView("Intruder Gallery", "GalleryActivity")
 
         val recyclerView = findViewById<RecyclerView>(R.id.galleryRecyclerView)
         recyclerView.layoutManager = GridLayoutManager(this, 2)

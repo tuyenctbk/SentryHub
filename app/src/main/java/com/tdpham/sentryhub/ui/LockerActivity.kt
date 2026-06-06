@@ -13,6 +13,7 @@ import androidx.camera.core.ImageCaptureException
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.core.content.ContextCompat
 import com.tdpham.sentryhub.R
+import com.tdpham.sentryhub.util.AnalyticsHelper
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Locale
@@ -33,6 +34,8 @@ class LockerActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_locker)
 
+        AnalyticsHelper.logScreenView("Locker Screen", "LockerActivity")
+
         cameraExecutor = Executors.newSingleThreadExecutor()
 
         val pinEditText = findViewById<EditText>(R.id.pinEditText)
@@ -41,9 +44,11 @@ class LockerActivity : AppCompatActivity() {
         unlockButton.setOnClickListener {
             val pin = pinEditText.text.toString()
             if (pin == "1234") {
+                AnalyticsHelper.logFeatureUsage("Unlock PIN Success")
                 onUnlockSuccess()
             } else {
                 Toast.makeText(this, "Wrong PIN", Toast.LENGTH_SHORT).show()
+                AnalyticsHelper.logFeatureUsage("Unlock PIN Fail")
                 captureIntruder()
             }
         }
@@ -117,6 +122,7 @@ class LockerActivity : AppCompatActivity() {
 
                 override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
                     super.onAuthenticationSucceeded(result)
+                    AnalyticsHelper.logFeatureUsage("Unlock Biometric Success")
                     onUnlockSuccess()
                 }
             })
