@@ -31,4 +31,14 @@ object AnalyticsHelper {
         bundle.putBoolean("is_locked", isLocked)
         firebaseAnalytics?.logEvent("app_lock_toggle", bundle)
     }
+
+    fun setUserStatus(status: String) {
+        // status could be "Free" or "Premium"
+        firebaseAnalytics?.setUserProperty("user_status", status)
+    }
+
+    fun setAuthStatus(method: String) {
+        // method could be "Anonymous" or "Google"
+        firebaseAnalytics?.setUserProperty("auth_method", method)
+    }
 }

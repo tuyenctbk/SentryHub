@@ -89,12 +89,14 @@ class MainActivity : AppCompatActivity() {
             ?.addOnCompleteListener(this) { task ->
                 if (task.isSuccessful) {
                     Toast.makeText(this, "Account Linked & Settings Backed Up", Toast.LENGTH_SHORT).show()
+                    AnalyticsHelper.setAuthStatus("Google")
                     syncWithCloud()
                 } else {
                     // If link fails (e.g. account already exists), we just sign in
                     FirebaseAuth.getInstance().signInWithCredential(credential)
                         .addOnSuccessListener {
                             Toast.makeText(this, "Signed In with Google", Toast.LENGTH_SHORT).show()
+                            AnalyticsHelper.setAuthStatus("Google")
                             syncWithCloud()
                         }
                 }
@@ -102,12 +104,18 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupFirebase() {
+        // Set default user status
+        AnalyticsHelper.setUserStatus("Free")
+
         val auth = FirebaseAuth.getInstance()
         if (auth.currentUser == null) {
             auth.signInAnonymously().addOnSuccessListener {
+                AnalyticsHelper.setAuthStatus("Anonymous")
                 syncWithCloud()
             }
         } else {
+            val method = if (auth.currentUser?.isAnonymous == true) "Anonymous" else "Google"
+            AnalyticsHelper.setAuthStatus(method)
             syncWithCloud()
         }
 
