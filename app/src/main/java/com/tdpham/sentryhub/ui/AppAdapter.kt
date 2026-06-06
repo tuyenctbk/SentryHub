@@ -12,7 +12,7 @@ import com.tdpham.sentryhub.model.AppInfo
 
 class AppAdapter(
     private var apps: List<AppInfo>,
-    private val onLockChanged: (AppInfo, Boolean) -> Unit
+    private val onLockChanged: (AppInfo, Boolean) -> Unit,
 ) : RecyclerView.Adapter<AppAdapter.ViewHolder>() {
 
     class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {

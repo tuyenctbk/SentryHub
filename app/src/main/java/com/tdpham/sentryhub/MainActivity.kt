@@ -40,7 +40,7 @@ class MainActivity : AppCompatActivity() {
             try {
                 val account = task.getResult(Exception::class.java)
                 firebaseAuthWithGoogle(account.idToken!!)
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 Toast.makeText(this, "Google Sign In Failed", Toast.LENGTH_SHORT).show()
             }
         }
@@ -228,7 +228,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun requestDeviceAdmin() {
-        val devicePolicyManager = getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager
+        val devicePolicyManager = getSystemService(DEVICE_POLICY_SERVICE) as DevicePolicyManager
         val adminComponent = ComponentName(this, AdminReceiver::class.java)
         if (!devicePolicyManager.isAdminActive(adminComponent)) {
             val intent = Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN)

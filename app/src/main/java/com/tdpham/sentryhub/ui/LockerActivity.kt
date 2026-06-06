@@ -75,7 +75,7 @@ class LockerActivity : AppCompatActivity() {
             try {
                 cameraProvider.unbindAll()
                 cameraProvider.bindToLifecycle(this, cameraSelector, imageCapture)
-            } catch (exc: Exception) {
+            } catch (_: Exception) {
                 // No front camera or other error
             }
         }, ContextCompat.getMainExecutor(this))
@@ -115,11 +115,6 @@ class LockerActivity : AppCompatActivity() {
         executor = ContextCompat.getMainExecutor(this)
         biometricPrompt = BiometricPrompt(this, executor,
             object : BiometricPrompt.AuthenticationCallback() {
-                override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
-                    super.onAuthenticationError(errorCode, errString)
-                    // If no biometric, we just rely on PIN
-                }
-
                 override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
                     super.onAuthenticationSucceeded(result)
                     AnalyticsHelper.logFeatureUsage("Unlock Biometric Success")
@@ -136,6 +131,7 @@ class LockerActivity : AppCompatActivity() {
         biometricPrompt.authenticate(promptInfo)
     }
 
+    @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
         val intent = Intent(Intent.ACTION_MAIN)
         intent.addCategory(Intent.CATEGORY_HOME)

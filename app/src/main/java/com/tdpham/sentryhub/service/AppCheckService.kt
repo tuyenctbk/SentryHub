@@ -35,7 +35,7 @@ class AppCheckService : Service() {
         }
 
         fun getRemainingPauseTime(): Long {
-            return Math.max(0, globalPauseUntil - System.currentTimeMillis())
+            return kotlin.math.max(0L, globalPauseUntil - System.currentTimeMillis())
         }
     }
 
@@ -99,7 +99,7 @@ class AppCheckService : Service() {
 
     private fun isPackageLocked(packageName: String): Boolean {
         if (packageName == applicationContext.packageName) return false
-        val prefs = getSharedPreferences("locked_apps", Context.MODE_PRIVATE)
+        val prefs = getSharedPreferences("locked_apps", MODE_PRIVATE)
         return prefs.getBoolean(packageName, false)
     }
 
