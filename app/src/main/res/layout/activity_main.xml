@@ -20,10 +20,31 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="View Intruders"
+        android:layout_marginEnd="8dp"
+        app:layout_constraintBottom_toBottomOf="@id/title"
+        app:layout_constraintEnd_toStartOf="@+id/btnCloudSync"
+        app:layout_constraintTop_toTopOf="@id/title" />
+
+    <ImageButton
+        android:id="@+id/btnCloudSync"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
         android:layout_marginEnd="16dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:src="@android:drawable/ic_menu_upload"
+        android:contentDescription="Cloud Sync"
         app:layout_constraintBottom_toBottomOf="@id/title"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="@id/title" />
+
+    <Button
+        android:id="@+id/btnPause"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Pause 30m"
+        android:layout_margin="16dp"
+        app:layout_constraintBottom_toTopOf="@+id/adView"
+        app:layout_constraintEnd_toEndOf="parent" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/appRecyclerView"

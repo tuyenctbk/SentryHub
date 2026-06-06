@@ -17,7 +17,10 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdView
+import com.google.android.gms.auth.api.signin.GoogleSignIn
+import com.google.android.gms.auth.api.signin.GoogleSignInOptions
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.database.FirebaseDatabase
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings
@@ -30,6 +33,17 @@ import com.tdpham.sentryhub.util.AppUtils
 class MainActivity : AppCompatActivity() {
 
     private lateinit var adapter: AppAdapter
+    private val signInLauncher = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) { result ->
+        if (result.resultCode == RESULT_OK) {
+            val task = GoogleSignIn.getSignedInAccountFromIntent(result.data)
+            try {
+                val account = task.getResult(Exception::class.java)
+                firebaseAuthWithGoogle(account.idToken!!)
+            } catch (e: Exception) {
+                Toast.makeText(this, "Google Sign In Failed", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -44,6 +58,41 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.btnGallery).setOnClickListener {
             startActivity(Intent(this, GalleryActivity::class.java))
         }
+
+        findViewById<Button>(R.id.btnPause).setOnClickListener {
+            showPauseDialog()
+        }
+
+        findViewById<android.widget.ImageButton>(R.id.btnCloudSync).setOnClickListener {
+            startGoogleSignIn()
+        }
+    }
+
+    private fun startGoogleSignIn() {
+        val gso = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
+            .requestIdToken("YOUR_WEB_CLIENT_ID_FROM_FIREBASE") // IMPORTANT: This needs to be replaced
+            .requestEmail()
+            .build()
+        val signInClient = GoogleSignIn.getClient(this, gso)
+        signInLauncher.launch(signInClient.signInIntent)
+    }
+
+    private fun firebaseAuthWithGoogle(idToken: String) {
+        val credential = GoogleAuthProvider.getCredential(idToken, null)
+        FirebaseAuth.getInstance().currentUser?.linkWithCredential(credential)
+            ?.addOnCompleteListener(this) { task ->
+                if (task.isSuccessful) {
+                    Toast.makeText(this, "Account Linked & Settings Backed Up", Toast.LENGTH_SHORT).show()
+                    syncWithCloud()
+                } else {
+                    // If link fails (e.g. account already exists), we just sign in
+                    FirebaseAuth.getInstance().signInWithCredential(credential)
+                        .addOnSuccessListener {
+                            Toast.makeText(this, "Signed In with Google", Toast.LENGTH_SHORT).show()
+                            syncWithCloud()
+                        }
+                }
+            }
     }
 
     private fun setupFirebase() {
@@ -203,5 +252,23 @@ class MainActivity : AppCompatActivity() {
         val adView = findViewById<AdView>(R.id.adView)
         val adRequest = AdRequest.Builder().build()
         adView.loadAd(adRequest)
+    }
+
+    private fun showPauseDialog() {
+        val options = arrayOf("15 Minutes", "30 Minutes", "1 Hour", "Cancel")
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle("Pause Protection")
+            .setItems(options) { dialog, which ->
+                when (which) {
+                    0 -> AppCheckService.pauseProtection(15)
+                    1 -> AppCheckService.pauseProtection(30)
+                    2 -> AppCheckService.pauseProtection(60)
+                    else -> dialog.dismiss()
+                }
+                if (which != 3) {
+                    Toast.makeText(this, "Protection paused for ${options[which]}", Toast.LENGTH_SHORT).show()
+                }
+            }
+            .show()
     }
 }

@@ -19,10 +19,23 @@ class AppCheckService : Service() {
         const val CHANNEL_ID = "AppLockerServiceChannel"
         private var unlockedApp: String? = null
         private var unlockedTime: Long = 0
+        private var globalPauseUntil: Long = 0
 
         fun setUnlocked(packageName: String) {
             unlockedApp = packageName
             unlockedTime = System.currentTimeMillis()
+        }
+
+        fun pauseProtection(minutes: Int) {
+            globalPauseUntil = System.currentTimeMillis() + (minutes * 60 * 1000)
+        }
+
+        fun isProtectionPaused(): Boolean {
+            return System.currentTimeMillis() < globalPauseUntil
+        }
+
+        fun getRemainingPauseTime(): Long {
+            return Math.max(0, globalPauseUntil - System.currentTimeMillis())
         }
     }
 
@@ -52,6 +65,8 @@ class AppCheckService : Service() {
         timer = Timer()
         timer?.schedule(object : TimerTask() {
             override fun run() {
+                if (isProtectionPaused()) return
+
                 val currentApp = getForegroundApp()
                 if (currentApp != null && currentApp != lastApp) {
                     if (isPackageLocked(currentApp)) {
