@@ -1,5 +1,7 @@
 package com.tdpham.sentryhub
 
+import com.tdpham.sentryhub.review.InAppReviewAndShareManager
+
 import androidx.activity.result.contract.ActivityResultContracts
 import com.tdpham.sentryhub.update.InAppUpdateController
 import com.tdpham.sentryhub.update.InAppUpdateDialogObserver
@@ -36,6 +38,8 @@ import com.tdpham.sentryhub.util.AnalyticsHelper
 import com.tdpham.sentryhub.util.AppUtils
 
 class MainActivity : AppCompatActivity() {
+    private lateinit var inAppReviewAndShareManager: InAppReviewAndShareManager
+
     private lateinit var inAppUpdateController: InAppUpdateController
     private var inAppUpdateDialogObserver: InAppUpdateDialogObserver? = null
 
@@ -61,6 +65,9 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        inAppReviewAndShareManager = InAppReviewAndShareManager(this).also {
+            it.recordAppLaunch()
+        }
         inAppUpdateController = InAppUpdateController(this).also {
             it.attach(inAppUpdateLauncher)
         }
