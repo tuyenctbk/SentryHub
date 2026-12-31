@@ -22,8 +22,8 @@ android {
         applicationId = "com.tdpham.sentryhub"
         minSdk = 24
         targetSdk = 36
-        versionCode = 3
-        versionName = "1.2"
+        versionCode = 4
+        versionName = "1.3"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -44,6 +44,7 @@ android {
 }
 
 dependencies {
+    implementation(libs.android.billing.ktx)
     implementation(libs.play.review)
     implementation(libs.play.review.ktx)
     implementation(libs.play.app.update)
