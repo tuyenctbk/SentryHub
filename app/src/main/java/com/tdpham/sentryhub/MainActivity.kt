@@ -1,5 +1,9 @@
 package com.tdpham.sentryhub
 
+import androidx.activity.result.contract.ActivityResultContracts
+import com.tdpham.sentryhub.update.InAppUpdateController
+import com.tdpham.sentryhub.update.InAppUpdateDialogObserver
+
 import android.app.AppOpsManager
 import android.app.admin.DevicePolicyManager
 import android.content.ComponentName
@@ -32,6 +36,15 @@ import com.tdpham.sentryhub.util.AnalyticsHelper
 import com.tdpham.sentryhub.util.AppUtils
 
 class MainActivity : AppCompatActivity() {
+    private lateinit var inAppUpdateController: InAppUpdateController
+    private var inAppUpdateDialogObserver: InAppUpdateDialogObserver? = null
+
+    private val inAppUpdateLauncher = registerForActivityResult(
+        ActivityResultContracts.StartIntentSenderForResult()
+    ) { result ->
+        inAppUpdateController.handleActivityResult(result.resultCode)
+    }
+
 
     private lateinit var adapter: AppAdapter
     private val signInLauncher = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) { result ->
@@ -48,6 +61,13 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        inAppUpdateController = InAppUpdateController(this).also {
+            it.attach(inAppUpdateLauncher)
+        }
+        inAppUpdateDialogObserver = InAppUpdateDialogObserver(this, inAppUpdateController).also {
+            it.observe()
+        }
+        inAppUpdateController.checkForUpdates(manual = false, autoLaunchFlow = true)
         setContentView(R.layout.activity_main)
 
         AnalyticsHelper.logScreenView("Main Dashboard", "MainActivity")
@@ -294,5 +314,26 @@ class MainActivity : AppCompatActivity() {
                 }
             }
             .show()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        if (::inAppUpdateController.isInitialized) inAppUpdateController.onStart()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (::inAppUpdateController.isInitialized) inAppUpdateController.resumeStalledUpdateIfNeeded()
+    }
+
+    override fun onStop() {
+        if (::inAppUpdateController.isInitialized) inAppUpdateController.onStop()
+        super.onStop()
+    }
+
+    override fun onDestroy() {
+        inAppUpdateDialogObserver?.dismissDialog()
+        if (::inAppUpdateController.isInitialized) inAppUpdateController.onDestroy()
+        super.onDestroy()
     }
 }
